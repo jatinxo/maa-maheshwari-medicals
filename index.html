@@ -327,6 +327,37 @@
     *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
     .santa-fly{display:none}
   }
+
+  /* ===== NEW YEAR TIMER ===== */
+.ny-timer{
+  position:fixed;left:18px;bottom:24px;z-index:9999;width:235px;
+  background:linear-gradient(135deg,#0b1d3a,#16355f);color:#fff;
+  border:2px solid var(--seal-gold);border-radius:18px;padding:12px 14px;
+  box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 18px rgba(255,200,61,.35);
+  font-family:'Fredoka',sans-serif;
+}
+.ny-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ny-title{font-size:.9rem;font-weight:600;color:var(--seal-gold);line-height:1.2}
+.ny-toggle{
+  background:rgba(255,255,255,.15);border:none;color:#fff;width:24px;height:24px;
+  border-radius:50%;cursor:pointer;font-size:1rem;line-height:1;flex-shrink:0;
+}
+.ny-toggle:hover{background:var(--red)}
+.ny-body{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+.ny-body div{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 0}
+.ny-body b{display:block;font-size:1.15rem;color:#fff}
+.ny-body small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:#cfdcee}
+.ny-timer.min .ny-body{display:none}
+.ny-timer.done .ny-body{display:none}
+.ny-msg{display:none;margin-top:8px;font-size:1rem;text-align:center}
+.ny-timer.done .ny-msg{display:block}
+@media(max-width:600px){
+  .ny-timer{width:175px;left:10px;bottom:16px;padding:9px 10px}
+  .ny-title{font-size:.75rem}
+  .ny-body b{font-size:.95rem}
+  .ny-body small{font-size:.5rem}
+}
+  
 </style>
 </head>
 
@@ -570,6 +601,21 @@
   </div>
 </footer>
 
+  <!-- New Year Timer -->
+<div class="ny-timer" id="nyTimer">
+  <div class="ny-head">
+    <div class="ny-title" id="nyTitle">🎆 New Year in</div>
+    <button class="ny-toggle" id="nyToggle" aria-label="Minimize timer">–</button>
+  </div>
+  <div class="ny-body">
+    <div><b id="nyD">00</b><small>Days</small></div>
+    <div><b id="nyH">00</b><small>Hrs</small></div>
+    <div><b id="nyM">00</b><small>Min</small></div>
+    <div><b id="nyS">00</b><small>Sec</small></div>
+  </div>
+  <div class="ny-msg" id="nyMsg">🎉 Happy New Year! 🥳</div>
+</div>
+
 <!-- Floating WhatsApp button -->
 <a class="wa-float" href="https://wa.me/919415946631?text=Hello%2C%20I%20have%20a%20query%20from%20your%20website" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
   <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
@@ -619,3 +665,38 @@
 </script>
 </body>
 </html>
+
+/* ---------- NEW YEAR COUNTDOWN ---------- */
+(function(){
+  const box = document.getElementById('nyTimer');
+  const pad = n => String(n).padStart(2,'0');
+
+  function tick(){
+    const now = new Date();
+    const y = now.getFullYear();
+
+    // 1 January ko celebration message
+    if(now.getMonth() === 0 && now.getDate() === 1){
+      box.classList.add('done');
+      document.getElementById('nyTitle').textContent = '🎆 Welcome ' + y;
+      document.getElementById('nyMsg').textContent = '🎉 Happy New Year ' + y + '! 🥳';
+      return;
+    }
+    box.classList.remove('done');
+
+    const target = new Date(y + 1, 0, 1, 0, 0, 0);
+    const diff = target - now;
+    document.getElementById('nyTitle').textContent = '🎆 New Year ' + (y + 1) + ' in';
+    document.getElementById('nyD').textContent = pad(Math.floor(diff/86400000));
+    document.getElementById('nyH').textContent = pad(Math.floor(diff/3600000)%24);
+    document.getElementById('nyM').textContent = pad(Math.floor(diff/60000)%60);
+    document.getElementById('nyS').textContent = pad(Math.floor(diff/1000)%60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  const btn = document.getElementById('nyToggle');
+  btn.addEventListener('click', () => {
+    box.classList.toggle('min');
+    btn.textContent = box.classList.contains('min') ? '+' : '–';
+  });
+})();
